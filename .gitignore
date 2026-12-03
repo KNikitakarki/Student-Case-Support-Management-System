@@ -1,0 +1,26 @@
+# secrets
+.env
+*.pem
+
+# databases (created by flask init-db)
+instance/
+*.db
+*.sqlite
+*.sqlite3
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# playwright
+test-results/
+playwright-report/
+
+# mac / editors
+.DS_Store
+.vscode/
+.idea/
