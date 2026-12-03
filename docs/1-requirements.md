@@ -97,3 +97,92 @@ The new system lets students send support requests online, and lets staff manage
 | Staff notes | Staff | Staff (assigned) | – | – |
 | User accounts | Admin | Admin | Admin | Admin deactivates (never deletes) |
 | Audit log | The system | Admin | – | – |
+
+## 1.7 How sensitive the data is
+
+| Level | Meaning |
+|---|---|
+| **Secret** | Nobody should be able to read it, not even admins. |
+| **Highly sensitive** | Can reveal health, disability, money or personal problems. UK GDPR treats health data as "special category" data. |
+| **Confidential** | Personal data that identifies a student. |
+| **Internal** | Harmless on its own. Fine for anyone involved in the case. |
+
+| Data | Level | Who may see it | Why |
+|---|---|---|---|
+| Student ID | Confidential | The student, assigned staff, admins | Identifies a person |
+| Student name | Confidential | The student, assigned staff, admins | Personal data |
+| Email \* | Confidential | The user, admins | Personal data, used to log in |
+| Course | Confidential | The student, assigned staff, admins | Personal data |
+| Support request ID | Internal | Anyone who can see the case | Means nothing on its own |
+| Support category | Highly sensitive | The student, assigned staff, admins | "Disability" or "Wellbeing" hints at health. Admins see it only to pick the right staff member |
+| Request description | Highly sensitive | The student, assigned staff | May describe health, disability, money or family problems. **Encrypted** |
+| Messages \* | Highly sensitive | The student, assigned staff | Same as the description. **Encrypted** |
+| Internal staff notes | Highly sensitive | Assigned staff only | Staff opinions and private details. Never shown to the student. **Encrypted** |
+| Priority (Normal / Urgent) \* | Confidential | The student, staff, admins | "Urgent" can mean a student is at risk |
+| Case status, submission date, last updated date | Internal | The student, assigned staff, admins | Needed to follow progress |
+| Assigned support | Internal | The student, staff, admins | The student should know who is helping them |
+| Role, active or inactive \* | Internal | Admins | Controls who can do what |
+| Password \* | Secret | Nobody: only a hash is stored | A stolen hash can't easily be turned back into the password |
+| Audit log entries \* | Confidential | Admins only | Shows who did what. Never contains case text |
+
+\* Added by us. Not in the scenario's list.
+
+## 1.8 Security requirements
+
+Each security requirement comes from a business goal (BR), a functional requirement (FR) or a row in the table above. The last column shows what it protects: **C**onfidentiality (only the right people see data), **I**ntegrity (data is correct and not changed wrongly) or **A**vailability (the system keeps working).
+
+| ID | The system must… | Comes from | C / I / A |
+|---|---|---|---|
+| SR1 | store passwords only as strong hashes (Argon2), and require at least 12 characters | FR1, BR2, password row | C |
+| SR2 | lock an account for 15 minutes after 5 failed logins, and limit how fast anyone can try to log in | FR1, BR2 | C, A |
+| SR3 | show the same message for a wrong email and a wrong password | FR1 | C |
+| SR4 | end a session after 30 minutes without activity, and protect the session cookie | FR1, BR2 | C |
+| SR5 | check the user's role on every page | FR2, BR6 | C, I |
+| SR6 | check on every case page that the user owns the case or is assigned to it, and show "not found" if not | FR4, FR8, description row | C, I |
+| SR7 | never show staff notes to students, and never show case text to admins | FR11, FR13, staff notes row | C |
+| SR8 | encrypt descriptions, messages and staff notes in the database | BR2, description, messages and staff notes rows | C |
+| SR9 | keep login data in a separate database from case data | BR2, password row | C |
+| SR10 | protect every form against CSRF (a fake form on another website acting as the user), and change data only through POST requests | FR3, FR5, FR6, FR9 – FR14 | I |
+| SR11 | check all form input on the server: allowed values, maximum lengths, maximum request size | FR3, FR5, FR6, FR10, FR11 | I, A |
+| SR12 | never build database queries from user text (stops SQL injection) | Every FR that saves data | I, C |
+| SR13 | show user text safely, so hidden scripts can't run (stops XSS) | Description and messages rows | I, C |
+| SR14 | write every login, staff case view, create, update and delete to an audit log, with no page to edit or delete it | BR3, FR15 | I |
+| SR15 | allow only the status changes in the status rules | BR4, FR9 | I |
+| SR16 | deactivate users instead of deleting them, so the audit log stays complete | BR3, FR12 | I |
+| SR17 | keep secret keys out of the code and out of git | BR2 | C |
+| SR18 | show friendly error pages without internal details | BR2 | C |
+| SR19 | allow the databases to be backed up and restored (see the deployment guide) | BR1, BR5 | A |
+
+## 1.9 Ethical and legal requirements
+
+The system follows UK GDPR and the Data Protection Act 2018.
+
+| ID | Requirement | Why |
+|---|---|---|
+| ER1 | Collect only the data the service needs (for example, no home address or date of birth). | Data minimisation |
+| ER2 | Use the data only for student support. | Purpose limitation |
+| ER3 | Give health and disability details extra protection (SR7, SR8). | They are special category data |
+| ER4 | Explain on a privacy page what is stored, why, who can see it and how long it is kept. | Transparency |
+| ER5 | Don't keep cases for ever: archived cases follow the university's retention policy. | Storage limitation |
+| ER6 | Show a banner on the request form saying this is not an emergency service, with emergency contacts. | Student safety |
+| ER7 | Make pages usable by everyone: labelled fields, readable colours, keyboard use. | Universities must make their websites accessible (Public Sector Bodies Accessibility Regulations 2018) |
+| ER8 | Staff open only the cases assigned to them, and the audit log makes this checkable. | Confidentiality and accountability |
+| ER9 | Students can see their case status and who is handling it. | Fairness and transparency |
+
+## 1.10 Out of scope and assumptions
+
+**Out of scope**
+
+| Feature | Why not |
+|---|---|
+| Login with university accounts (single sign-on) | Needs the university's own systems. Admins create accounts instead. |
+| Email or text alerts | Not needed to manage cases, and they would send sensitive data outside the system. |
+| File uploads | Not needed, and uploaded files can carry viruses. |
+| A mobile app | The website works on phones. |
+
+**Assumptions**
+
+- There is one university and one support service.
+- Admins create all accounts. In real use, they would come from the student records system.
+- The university sets how long archived cases are kept.
+- In real use, the system runs over HTTPS (see the deployment guide).
