@@ -8,9 +8,21 @@
 <body>
   <header>
     <a href="{{ url_for('main.home') }}">Student Support</a>
+    {% if current_user.is_authenticated %}
+      <span>Logged in as {{ current_user.full_name }} ({{ current_user.role }})</span>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit">Log out</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}">Log in</a>
+    {% endif %}
   </header>
 
   <main>
+    {% for message in get_flashed_messages() %}
+      <p class="message">{{ message }}</p>
+    {% endfor %}
     {% block content %}{% endblock %}
   </main>
 </body>

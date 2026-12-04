@@ -1,7 +1,10 @@
+from functools import wraps
+
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 from cryptography.fernet import Fernet
-from flask import current_app
+from flask import abort, current_app
+from flask_login import current_user, login_required
 
 MIN_PASSWORD_LENGTH = 12
 
@@ -24,6 +27,20 @@ def check_password(password_hash, password):
 def password_is_strong(password):
     # long passwords are harder to guess than short complex ones
     return len(password) >= MIN_PASSWORD_LENGTH
+
+
+def role_required(*roles):
+    """Only let users with one of these roles open the page."""
+    def decorator(view):
+        @wraps(view)
+        @login_required
+        def wrapped(*args, **kwargs):
+            # the role comes from the database, never from the request
+            if current_user.role not in roles:
+                abort(403)
+            return view(*args, **kwargs)
+        return wrapped
+    return decorator
 
 
 def encrypt(text):
