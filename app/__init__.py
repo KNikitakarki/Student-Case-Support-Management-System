@@ -26,4 +26,7 @@ def create_app(config_name=None):
     from app.main import main
     app.register_blueprint(main)
 
+    from app.commands import register_commands
+    register_commands(app)
+
     return app
