@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 
+from flask_login import UserMixin
+
 from app.extensions import db
 from app.security import decrypt, encrypt
 
@@ -14,7 +16,7 @@ def now():
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-class User(db.Model):
+class User(UserMixin, db.Model):
     """A student, staff member or admin. Kept in users.db."""
     __bind_key__ = "users"
     __tablename__ = "users"

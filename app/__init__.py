@@ -3,7 +3,7 @@ import os
 from flask import Flask
 
 from app.config import configs
-from app.extensions import db
+from app.extensions import csrf, db, login_manager
 
 
 def create_app(config_name=None):
@@ -23,8 +23,23 @@ def create_app(config_name=None):
     os.makedirs(app.instance_path, exist_ok=True)
     db.init_app(app)
 
+    # every form must carry a CSRF token
+    csrf.init_app(app)
+
+    login_manager.init_app(app)
+    login_manager.login_view = "auth.login"
+    login_manager.login_message = "Please log in to see that page."
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        from app.models import User
+        return db.session.get(User, int(user_id))
+
     from app.main import main
     app.register_blueprint(main)
+
+    from app.auth import auth
+    app.register_blueprint(auth)
 
     from app.commands import register_commands
     register_commands(app)

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Log in · Student Support{% endblock %}
+
+{% block content %}
+  <h1>Log in</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    <p>
+      {{ form.email.label }}<br>
+      {{ form.email(autocomplete="username") }}
+      {% for error in form.email.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
+    </p>
+
+    <p>
+      {{ form.password.label }}<br>
+      {{ form.password(autocomplete="current-password") }}
+      {% for error in form.password.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
+    </p>
+
+    <button type="submit">Log in</button>
+  </form>
+{% endblock %}
