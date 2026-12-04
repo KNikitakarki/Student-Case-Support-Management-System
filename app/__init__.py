@@ -30,6 +30,8 @@ def create_app(config_name=None):
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"
     login_manager.login_message = "Please log in to see that page."
+    # log the user out if their session cookie turns up on a different browser
+    login_manager.session_protection = "strong"
 
     @login_manager.user_loader
     def load_user(user_id):

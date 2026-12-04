@@ -36,6 +36,8 @@ def login():
             # start a fresh session for the logged-in user
             session.clear()
             login_user(user)
+            # the session ends after 30 minutes without activity
+            session.permanent = True
             log_action("login", user_id=user.id)
             return redirect(url_for("main.home"))
 
