@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from app.extensions import db
+from app.security import decrypt, encrypt
 
 ROLES = ["student", "staff", "admin"]
 CATEGORIES = ["Academic", "Financial", "Wellbeing", "Disability", "Accommodation", "Other"]
@@ -52,6 +53,13 @@ class Case(db.Model):
     staff_notes = db.relationship("StaffNote", backref="case", cascade="all, delete-orphan",
                                   order_by="StaffNote.created_at")
 
+    def set_description(self, text):
+        # the description is kept encrypted in the database
+        self.description = encrypt(text)
+
+    def get_description(self):
+        return decrypt(self.description)
+
 
 class Message(db.Model):
     """A message on a case. Seen by the student and the assigned staff."""
@@ -63,6 +71,13 @@ class Message(db.Model):
     text = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=now, nullable=False)
 
+    def set_text(self, text):
+        # messages are kept encrypted in the database
+        self.text = encrypt(text)
+
+    def get_text(self):
+        return decrypt(self.text)
+
 
 class StaffNote(db.Model):
     """A private staff note. Never shown to students."""
@@ -73,6 +88,13 @@ class StaffNote(db.Model):
     author_id = db.Column(db.Integer, nullable=False)
     text = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=now, nullable=False)
+
+    def set_text(self, text):
+        # staff notes are kept encrypted in the database
+        self.text = encrypt(text)
+
+    def get_text(self):
+        return decrypt(self.text)
 
 
 class AuditLog(db.Model):

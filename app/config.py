@@ -1,5 +1,6 @@
 import os
 
+from cryptography.fernet import Fernet
 from dotenv import load_dotenv
 
 # load settings from the .env file
@@ -23,6 +24,7 @@ class DevelopmentConfig(Config):
 class TestingConfig(Config):
     TESTING = True
     SECRET_KEY = "test-secret-key"
+    FERNET_KEY = Fernet.generate_key().decode()
     # in-memory databases, emptied after every test
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     SQLALCHEMY_BINDS = {"users": "sqlite://"}
