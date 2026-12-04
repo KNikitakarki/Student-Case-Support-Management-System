@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Ask for support · Student Support{% endblock %}
+
+{% block content %}
+  <h1>Ask for support</h1>
+
+  <div class="emergency">
+    <strong>This service is not for emergencies.</strong>
+    If you or someone else is in danger, call 999.
+    For urgent mental health support, call NHS 111 or text SHOUT to 85258.
+  </div>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+
+    <p>
+      {{ form.category.label }}<br>
+      {{ form.category() }}
+      {% for error in form.category.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
+    </p>
+
+    <p>
+      {{ form.description.label }}<br>
+      {{ form.description(rows=8, cols=60) }}
+      {% for error in form.description.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
+    </p>
+
+    <p>{{ form.urgent() }} {{ form.urgent.label }}</p>
+
+    <p>Only you and the staff member handling your request can read what you write.</p>
+
+    <button type="submit">Send request</button>
+  </form>
+{% endblock %}
