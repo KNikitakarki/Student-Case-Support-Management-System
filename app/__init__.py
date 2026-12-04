@@ -3,7 +3,7 @@ import os
 from flask import Flask
 
 from app.config import configs
-from app.extensions import csrf, db, login_manager
+from app.extensions import csrf, db, limiter, login_manager
 
 
 def create_app(config_name=None):
@@ -25,6 +25,7 @@ def create_app(config_name=None):
 
     # every form must carry a CSRF token
     csrf.init_app(app)
+    limiter.init_app(app)
 
     login_manager.init_app(app)
     login_manager.login_view = "auth.login"
