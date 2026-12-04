@@ -34,6 +34,8 @@ class TestingConfig(Config):
     TESTING = True
     SECRET_KEY = "test-secret-key"
     FERNET_KEY = Fernet.generate_key().decode()
+    # tests post forms directly; one test switches this back on to check CSRF
+    WTF_CSRF_ENABLED = False
     # in-memory databases, emptied after every test
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     SQLALCHEMY_BINDS = {"users": "sqlite://"}
