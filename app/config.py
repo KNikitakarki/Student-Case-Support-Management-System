@@ -22,6 +22,9 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
     PERMANENT_SESSION_LIFETIME = timedelta(minutes=30)
 
+    # refuse requests bigger than 64 KB
+    MAX_CONTENT_LENGTH = 64 * 1024
+
 
 class DevelopmentConfig(Config):
     DEBUG = True
