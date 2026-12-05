@@ -3,6 +3,14 @@ from flask import abort
 from app.extensions import db
 from app.models import Case
 
+# the only status changes allowed (see the status diagram in the design document)
+ALLOWED_MOVES = {
+    "New": ["In Progress"],
+    "In Progress": ["Awaiting Student", "Closed"],
+    "Awaiting Student": ["In Progress", "Closed"],
+    "Closed": ["In Progress"],
+}
+
 
 def can_see_case(user, case):
     """True if this user may read the case's text and messages."""
@@ -21,3 +29,8 @@ def get_case_or_404(case_id, user):
     if case is None or not can_see_case(user, case):
         abort(404)
     return case
+
+
+def can_move(old_status, new_status):
+    """True if a case may go from one status to the other."""
+    return new_status in ALLOWED_MOVES.get(old_status, [])
