@@ -4,26 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Student Support{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <header>
-    <a href="{{ url_for('main.home') }}">Student Support</a>
-    {% if current_user.is_authenticated %}
-      <span>Logged in as {{ current_user.full_name }} ({{ current_user.role }})</span>
-      <form method="post" action="{{ url_for('auth.logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit">Log out</button>
-      </form>
-    {% else %}
-      <a href="{{ url_for('auth.login') }}">Log in</a>
-    {% endif %}
-  </header>
+  <a class="visually-hidden-focusable" href="#main">Skip to the main content</a>
 
-  <main>
-    {% for message in get_flashed_messages() %}
-      <p class="message">{{ message }}</p>
+  <nav class="navbar navbar-expand bg-dark" data-bs-theme="dark" aria-label="Main">
+    <div class="container flex-wrap">
+      <a class="navbar-brand" href="{{ url_for('main.home') }}">Student Support</a>
+      {% if current_user.is_authenticated %}
+        <ul class="navbar-nav me-auto">
+          {% if current_user.role == "student" %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('student.dashboard') }}">My requests</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('student.new_case') }}">Ask for support</a></li>
+          {% elif current_user.role == "staff" %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('staff.dashboard') }}">My cases</a></li>
+          {% elif current_user.role == "admin" %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.users') }}">Users</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.cases') }}">Cases</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.audit_log') }}">Audit log</a></li>
+          {% endif %}
+        </ul>
+        <span class="navbar-text me-3">Logged in as {{ current_user.full_name }} ({{ current_user.role }})</span>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-outline-light btn-sm">Log out</button>
+        </form>
+      {% else %}
+        <a class="btn btn-outline-light btn-sm" href="{{ url_for('auth.login') }}">Log in</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main id="main" class="container py-4">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="alert alert-{{ {'success': 'success', 'error': 'danger'}.get(category, 'info') }}" role="alert">{{ message }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+
+  <footer class="container py-3 border-top small">
+    <a href="{{ url_for('main.privacy') }}">Privacy: how we use your information</a>
+  </footer>
 </body>
 </html>

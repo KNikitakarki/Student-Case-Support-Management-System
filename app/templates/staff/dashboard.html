@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge, priority_badge %}
 
 {% block title %}My cases · Student Support{% endblock %}
 
@@ -6,35 +7,63 @@
   <h1>My cases</h1>
   <p>Cases assigned to you, urgent ones first.</p>
 
-  <p>
-    Show:
-    <a href="{{ url_for('staff.dashboard') }}">All</a>
+  <div class="row g-3 mb-4">
     {% for name in statuses %}
-      · <a href="{{ url_for('staff.dashboard', status=name) }}">{{ name }}</a>
+      <div class="col-6 col-md">
+        <div class="card text-center h-100">
+          <div class="card-body">
+            <div class="count">{{ counts[name] }}</div>
+            {{ status_badge(name) }}
+          </div>
+        </div>
+      </div>
     {% endfor %}
-  </p>
+    <div class="col-6 col-md">
+      <div class="card text-center h-100">
+        <div class="card-body">
+          <div class="count">{{ urgent }}</div>
+          {{ priority_badge("Urgent") }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="Filter by status">
+    <ul class="nav nav-pills mb-3">
+      <li class="nav-item">
+        <a class="nav-link {{ 'active' if not status }}" href="{{ url_for('staff.dashboard') }}">All</a>
+      </li>
+      {% for name in statuses %}
+        <li class="nav-item">
+          <a class="nav-link {{ 'active' if name == status }}" href="{{ url_for('staff.dashboard', status=name) }}">{{ name }}</a>
+        </li>
+      {% endfor %}
+    </ul>
+  </nav>
 
   {% if cases %}
-    <table>
-      <thead>
-        <tr><th>Case</th><th>Student</th><th>Category</th><th>Priority</th><th>Status</th><th>Sent</th></tr>
-      </thead>
-      <tbody>
-        {% for case in cases %}
-          <tr>
-            <td><a href="{{ url_for('staff.view_case', case_id=case.id) }}">#{{ case.id }}</a></td>
-            <td>{{ students.get(case.student_id, "Unknown") }}</td>
-            <td>{{ case.category }}</td>
-            <td>{{ case.priority }}</td>
-            <td>{{ case.status }}</td>
-            <td>{{ case.created_at.strftime("%d %b %Y") }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table table-hover bg-white align-middle">
+        <thead>
+          <tr><th>Case</th><th>Student</th><th>Category</th><th>Priority</th><th>Status</th><th>Sent</th></tr>
+        </thead>
+        <tbody>
+          {% for case in cases %}
+            <tr>
+              <td><a href="{{ url_for('staff.view_case', case_id=case.id) }}">#{{ case.id }}</a></td>
+              <td>{{ students.get(case.student_id, "Unknown") }}</td>
+              <td>{{ case.category }}</td>
+              <td>{{ priority_badge(case.priority) }}</td>
+              <td>{{ status_badge(case.status) }}</td>
+              <td>{{ case.created_at.strftime("%d %b %Y") }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   {% elif status %}
-    <p>None of your cases are {{ status }}.</p>
+    <p class="text-body-secondary">None of your cases are {{ status }}.</p>
   {% else %}
-    <p>No cases are assigned to you yet.</p>
+    <p class="text-body-secondary">No cases are assigned to you yet. An admin assigns new cases.</p>
   {% endif %}
 {% endblock %}

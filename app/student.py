@@ -1,3 +1,5 @@
+from collections import Counter
+
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
@@ -5,7 +7,7 @@ from app.audit import log_action
 from app.case_rules import get_case_or_404
 from app.extensions import db
 from app.forms import CaseForm, MessageForm
-from app.models import Case, Message, User
+from app.models import STATUSES, Case, Message, User
 from app.security import role_required
 
 student = Blueprint("student", __name__, url_prefix="/student")
@@ -17,7 +19,9 @@ def dashboard():
     # the student's own requests, newest first
     cases = (Case.query.filter_by(student_id=current_user.id, archived=False)
              .order_by(Case.created_at.desc()).all())
-    return render_template("student/dashboard.html", cases=cases)
+    # how many requests have each status
+    counts = Counter(case.status for case in cases)
+    return render_template("student/dashboard.html", cases=cases, counts=counts, statuses=STATUSES)
 
 
 @student.route("/new", methods=["GET", "POST"])

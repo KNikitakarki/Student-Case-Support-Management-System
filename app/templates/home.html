@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 
 {% block content %}
-  <h1>Student Support</h1>
-  <p>Ask for help with wellbeing, study, money, disability or accommodation, and follow your request in one place.</p>
+  <div class="p-4 bg-white rounded border">
+    <h1>Student Support</h1>
+    <p class="lead">Ask for help with wellbeing, study, money, disability or accommodation, and follow your request in one place.</p>
+    <p>Only you and the staff member handling your request can read what you write.</p>
+    <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Log in</a>
+  </div>
+  <div class="mt-4">{% include "_emergency.html" %}</div>
 {% endblock %}

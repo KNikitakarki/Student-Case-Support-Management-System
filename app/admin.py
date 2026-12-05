@@ -13,8 +13,15 @@ admin = Blueprint("admin", __name__, url_prefix="/admin")
 @admin.route("/")
 @role_required("admin")
 def dashboard():
-    # the admin's home page
-    return render_template("admin/dashboard.html")
+    # simple counts for the admin's home page
+    counts = {
+        "students": User.query.filter_by(role="student", is_active=True).count(),
+        "staff": User.query.filter_by(role="staff", is_active=True).count(),
+        "waiting": Case.query.filter_by(archived=False, assigned_staff_id=None).count(),
+        "open": Case.query.filter_by(archived=False).filter(Case.status != "Closed").count(),
+        "to_archive": Case.query.filter_by(archived=False, status="Closed").count(),
+    }
+    return render_template("admin/dashboard.html", counts=counts)
 
 
 @admin.route("/users")

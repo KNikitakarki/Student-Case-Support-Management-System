@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge, priority_badge %}
 
 {% block title %}Cases · Student Support{% endblock %}
 
@@ -6,31 +7,42 @@
   <tr>
     <td>#{{ case.id }}</td>
     <td>{{ case.category }}</td>
-    <td>{{ case.priority }}</td>
-    <td>{{ case.status }}</td>
+    <td>{{ priority_badge(case.priority) }}</td>
+    <td>{{ status_badge(case.status) }}</td>
     <td>{{ case.created_at.strftime("%d %b %Y") }}</td>
     <td>{{ names.get(case.assigned_staff_id, "Nobody yet") }}</td>
     <td>
-      {% if staff %}
-        <form method="post" action="{{ url_for('admin.assign_case', case_id=case.id) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <label for="staff-{{ case.id }}">Assign to</label>
-          <select id="staff-{{ case.id }}" name="staff_id">
-            {% for person in staff %}
-              <option value="{{ person.id }}" {% if person.id == case.assigned_staff_id %}selected{% endif %}>{{ person.full_name }}</option>
-            {% endfor %}
-          </select>
-          <button type="submit">Assign</button>
-        </form>
-      {% endif %}
-      {% if case.status == "Closed" %}
-        <form method="post" action="{{ url_for('admin.archive_case', case_id=case.id) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit">Archive</button>
-        </form>
-      {% endif %}
+      <div class="d-flex flex-wrap gap-2">
+        {% if staff %}
+          <form method="post" action="{{ url_for('admin.assign_case', case_id=case.id) }}" class="d-flex gap-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="visually-hidden" for="staff-{{ case.id }}">Assign case #{{ case.id }} to</label>
+            <select class="form-select form-select-sm w-auto" id="staff-{{ case.id }}" name="staff_id">
+              {% for person in staff %}
+                <option value="{{ person.id }}" {% if person.id == case.assigned_staff_id %}selected{% endif %}>{{ person.full_name }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-outline-primary btn-sm">Assign</button>
+          </form>
+        {% endif %}
+        {% if case.status == "Closed" %}
+          <form method="post" action="{{ url_for('admin.archive_case', case_id=case.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Archive</button>
+          </form>
+        {% endif %}
+      </div>
     </td>
   </tr>
+{% endmacro %}
+
+{% macro case_table(cases) %}
+  <div class="table-responsive">
+    <table class="table bg-white align-middle">
+      <thead><tr><th>Case</th><th>Category</th><th>Priority</th><th>Status</th><th>Sent</th><th>Handled by</th><th>Actions</th></tr></thead>
+      <tbody>{% for case in cases %}{{ case_row(case) }}{% endfor %}</tbody>
+    </table>
+  </div>
 {% endmacro %}
 
 {% block content %}
@@ -38,26 +50,20 @@
   <p>Only the details needed to assign a case are shown here. The request text stays private between the student and their staff member.</p>
   <p>Closed cases can be archived. Archived cases are read-only and leave every list.</p>
   {% if not staff %}
-    <p>There are no active staff accounts to assign cases to.</p>
+    <div class="alert alert-warning">There are no active staff accounts to assign cases to.</div>
   {% endif %}
 
-  <h2>Waiting to be assigned</h2>
+  <h2 class="h4">Waiting to be assigned</h2>
   {% if waiting %}
-    <table>
-      <thead><tr><th>Case</th><th>Category</th><th>Priority</th><th>Status</th><th>Sent</th><th>Handled by</th><th></th></tr></thead>
-      <tbody>{% for case in waiting %}{{ case_row(case) }}{% endfor %}</tbody>
-    </table>
+    {{ case_table(waiting) }}
   {% else %}
-    <p>Every case has a staff member.</p>
+    <p class="text-body-secondary">Every case has a staff member.</p>
   {% endif %}
 
-  <h2>Assigned</h2>
+  <h2 class="h4">Assigned</h2>
   {% if assigned %}
-    <table>
-      <thead><tr><th>Case</th><th>Category</th><th>Priority</th><th>Status</th><th>Sent</th><th>Handled by</th><th></th></tr></thead>
-      <tbody>{% for case in assigned %}{{ case_row(case) }}{% endfor %}</tbody>
-    </table>
+    {{ case_table(assigned) }}
   {% else %}
-    <p>No cases are assigned yet.</p>
+    <p class="text-body-secondary">No cases are assigned yet.</p>
   {% endif %}
 {% endblock %}

@@ -3,47 +3,55 @@
 {% block title %}Users · Student Support{% endblock %}
 
 {% block content %}
-  <h1>Users</h1>
-  <p><a href="{{ url_for('admin.new_user') }}">Add a user</a></p>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Users</h1>
+    <a class="btn btn-primary" href="{{ url_for('admin.new_user') }}">Add a user</a>
+  </div>
   <p>Users are deactivated, never deleted, so the audit log stays complete.</p>
 
-  <table>
-    <thead>
-      <tr><th>Name</th><th>Email</th><th>Student number</th><th>Role</th><th>Account</th></tr>
-    </thead>
-    <tbody>
-      {% for user in users %}
-        <tr>
-          <td>{{ user.full_name }}</td>
-          <td>{{ user.email }}</td>
-          <td>{{ user.student_number or "" }}</td>
-          <td>
-            {% if user.id == current_user.id %}
-              {{ user.role }} (you)
-            {% else %}
-              <form method="post" action="{{ url_for('admin.change_role', user_id=user.id) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <label for="role-{{ user.id }}">Role</label>
-                <select id="role-{{ user.id }}" name="role">
-                  {% for role in roles %}
-                    <option value="{{ role }}" {% if role == user.role %}selected{% endif %}>{{ role }}</option>
-                  {% endfor %}
-                </select>
-                <button type="submit">Change</button>
-              </form>
-            {% endif %}
-          </td>
-          <td>
-            {{ "Active" if user.is_active else "Deactivated" }}
-            {% if user.id != current_user.id %}
-              <form method="post" action="{{ url_for('admin.toggle_active', user_id=user.id) }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit">{{ "Deactivate" if user.is_active else "Activate" }}</button>
-              </form>
-            {% endif %}
-          </td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  <div class="table-responsive">
+    <table class="table bg-white align-middle">
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Student number</th><th>Role</th><th>Account</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>{{ user.full_name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.student_number or "" }}</td>
+            <td>
+              {% if user.id == current_user.id %}
+                {{ user.role }} (you)
+              {% else %}
+                <form method="post" action="{{ url_for('admin.change_role', user_id=user.id) }}" class="d-flex gap-2">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <label class="visually-hidden" for="role-{{ user.id }}">Role for {{ user.full_name }}</label>
+                  <select class="form-select form-select-sm w-auto" id="role-{{ user.id }}" name="role">
+                    {% for role in roles %}
+                      <option value="{{ role }}" {% if role == user.role %}selected{% endif %}>{{ role }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-outline-primary btn-sm">Change</button>
+                </form>
+              {% endif %}
+            </td>
+            <td>
+              {% if user.is_active %}
+                <span class="badge text-bg-success">Active</span>
+              {% else %}
+                <span class="badge text-bg-secondary">Deactivated</span>
+              {% endif %}
+              {% if user.id != current_user.id %}
+                <form method="post" action="{{ url_for('admin.toggle_active', user_id=user.id) }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-link btn-sm">{{ "Deactivate" if user.is_active else "Activate" }}</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 {% endblock %}
