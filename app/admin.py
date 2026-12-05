@@ -1,6 +1,11 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, abort, flash, redirect, render_template, url_for
+from flask_login import current_user
 
-from app.security import role_required
+from app.audit import log_action
+from app.extensions import db
+from app.forms import RoleForm, UserForm
+from app.models import ROLES, User
+from app.security import hash_password, role_required
 
 admin = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -10,3 +15,86 @@ admin = Blueprint("admin", __name__, url_prefix="/admin")
 def dashboard():
     # the admin's home page
     return render_template("admin/dashboard.html")
+
+
+@admin.route("/users")
+@role_required("admin")
+def users():
+    # everyone, grouped by role
+    people = User.query.order_by(User.role, User.full_name).all()
+    return render_template("admin/users.html", users=people, roles=ROLES)
+
+
+@admin.route("/users/new", methods=["GET", "POST"])
+@role_required("admin")
+def new_user():
+    form = UserForm()
+    if form.validate_on_submit():
+        email = form.email.data.strip().lower()
+        # student number and course are kept only for students
+        is_student = form.role.data == "student"
+        student_number = (form.student_number.data or "").strip() if is_student else ""
+        course = (form.course.data or "").strip() if is_student else ""
+        if User.query.filter_by(email=email).first():
+            form.email.errors.append("Someone already has this email.")
+        elif student_number and User.query.filter_by(student_number=student_number).first():
+            form.student_number.errors.append("Someone already has this student number.")
+        else:
+            user = User(full_name=form.full_name.data.strip(), email=email, role=form.role.data,
+                        student_number=student_number or None,
+                        course=course or None,
+                        password_hash=hash_password(form.password.data))
+            db.session.add(user)
+            db.session.commit()
+            log_action("user created", user_id=current_user.id,
+                       details=f"{user.full_name} (user {user.id}) as {user.role}")
+            flash(f"{user.full_name} can now log in.", "success")
+            return redirect(url_for("admin.users"))
+    return render_template("admin/new_user.html", form=form)
+
+
+def get_user_or_404(user_id):
+    user = db.session.get(User, user_id)
+    if user is None:
+        abort(404)
+    return user
+
+
+@admin.route("/users/<int:user_id>/active", methods=["POST"])
+@role_required("admin")
+def toggle_active(user_id):
+    user = get_user_or_404(user_id)
+    # admins can't lock themselves out
+    if user.id == current_user.id:
+        flash("You can't change your own account.", "error")
+        return redirect(url_for("admin.users"))
+
+    # users are deactivated, never deleted, so the audit log stays complete
+    user.is_active = not user.is_active
+    db.session.commit()
+    action = "user activated" if user.is_active else "user deactivated"
+    log_action(action, user_id=current_user.id, details=f"{user.full_name} (user {user.id})")
+    flash(f"{user.full_name}: {action}.", "success")
+    return redirect(url_for("admin.users"))
+
+
+@admin.route("/users/<int:user_id>/role", methods=["POST"])
+@role_required("admin")
+def change_role(user_id):
+    user = get_user_or_404(user_id)
+    # admins can't change their own role
+    if user.id == current_user.id:
+        flash("You can't change your own account.", "error")
+        return redirect(url_for("admin.users"))
+
+    form = RoleForm()
+    if not form.validate_on_submit():
+        flash("Please choose a role from the list.", "error")
+    elif form.role.data != user.role:
+        old_role = user.role
+        user.role = form.role.data
+        db.session.commit()
+        log_action("role changed", user_id=current_user.id,
+                   details=f"{user.full_name} (user {user.id}) {old_role} to {user.role}")
+        flash(f"{user.full_name} is now {user.role}.", "success")
+    return redirect(url_for("admin.users"))

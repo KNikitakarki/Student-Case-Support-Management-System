@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 
+{% block title %}Admin · Student Support{% endblock %}
+
 {% block content %}
   <h1>Admin</h1>
-  <p>User and case tools will appear here.</p>
+  <p>User and case tools:</p>
+  <ul>
+    <li><a href="{{ url_for('admin.users') }}">Users</a>: create accounts, change roles, activate or deactivate</li>
+  </ul>
 {% endblock %}
