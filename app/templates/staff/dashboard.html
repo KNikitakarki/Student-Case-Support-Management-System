@@ -1,6 +1,40 @@
 {% extends "base.html" %}
 
+{% block title %}My cases · Student Support{% endblock %}
+
 {% block content %}
   <h1>My cases</h1>
-  <p>Cases assigned to you will appear here.</p>
+  <p>Cases assigned to you, urgent ones first.</p>
+
+  <p>
+    Show:
+    <a href="{{ url_for('staff.dashboard') }}">All</a>
+    {% for name in statuses %}
+      · <a href="{{ url_for('staff.dashboard', status=name) }}">{{ name }}</a>
+    {% endfor %}
+  </p>
+
+  {% if cases %}
+    <table>
+      <thead>
+        <tr><th>Case</th><th>Student</th><th>Category</th><th>Priority</th><th>Status</th><th>Sent</th></tr>
+      </thead>
+      <tbody>
+        {% for case in cases %}
+          <tr>
+            <td><a href="{{ url_for('staff.view_case', case_id=case.id) }}">#{{ case.id }}</a></td>
+            <td>{{ students.get(case.student_id, "Unknown") }}</td>
+            <td>{{ case.category }}</td>
+            <td>{{ case.priority }}</td>
+            <td>{{ case.status }}</td>
+            <td>{{ case.created_at.strftime("%d %b %Y") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% elif status %}
+    <p>None of your cases are {{ status }}.</p>
+  {% else %}
+    <p>No cases are assigned to you yet.</p>
+  {% endif %}
 {% endblock %}

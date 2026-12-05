@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Case #{{ case.id }} · Student Support{% endblock %}
+
+{% block content %}
+  <h1>Case #{{ case.id }}</h1>
+  <p><a href="{{ url_for('staff.dashboard') }}">Back to my cases</a></p>
+
+  <table>
+    <tr><th>Student</th><td>{{ student.full_name if student else "Unknown" }}</td></tr>
+    <tr><th>Student number</th><td>{{ student.student_number if student else "" }}</td></tr>
+    <tr><th>Course</th><td>{{ student.course if student else "" }}</td></tr>
+    <tr><th>Category</th><td>{{ case.category }}</td></tr>
+    <tr><th>Status</th><td>{{ case.status }}</td></tr>
+    <tr><th>Priority</th><td>{{ case.priority }}</td></tr>
+    <tr><th>Sent</th><td>{{ case.created_at.strftime("%d %b %Y, %H:%M") }}</td></tr>
+  </table>
+  {% if case.archived %}
+    <p>This case is archived. It can be read but not changed.</p>
+  {% endif %}
+
+  <h2>The request</h2>
+  <p>{{ case.get_description() }}</p>
+
+  <h2>Messages with the student</h2>
+  {% for message in case.messages %}
+    <p>
+      <strong>{{ names.get(message.author_id, "Unknown") }}</strong>,
+      {{ message.created_at.strftime("%d %b %Y, %H:%M") }}<br>
+      {{ message.get_text() }}
+    </p>
+  {% else %}
+    <p>No messages yet.</p>
+  {% endfor %}
+
+  <h2>Staff notes (never shown to the student)</h2>
+  {% for note in case.staff_notes %}
+    <p>
+      <strong>{{ names.get(note.author_id, "Unknown") }}</strong>,
+      {{ note.created_at.strftime("%d %b %Y, %H:%M") }}<br>
+      {{ note.get_text() }}
+    </p>
+  {% else %}
+    <p>No notes yet.</p>
+  {% endfor %}
+{% endblock %}
