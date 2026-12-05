@@ -3,8 +3,8 @@ from flask_login import current_user
 
 from app.audit import log_action
 from app.extensions import db
-from app.forms import RoleForm, UserForm
-from app.models import ROLES, User
+from app.forms import AssignForm, RoleForm, UserForm
+from app.models import ROLES, Case, User
 from app.security import hash_password, role_required
 
 admin = Blueprint("admin", __name__, url_prefix="/admin")
@@ -98,3 +98,47 @@ def change_role(user_id):
                    details=f"{user.full_name} (user {user.id}) {old_role} to {user.role}")
         flash(f"{user.full_name} is now {user.role}.", "success")
     return redirect(url_for("admin.users"))
+
+
+def active_staff():
+    return User.query.filter_by(role="staff", is_active=True).order_by(User.full_name).all()
+
+
+@admin.route("/cases")
+@role_required("admin")
+def cases():
+    # basic details only: admins never see the request text
+    waiting = (Case.query.filter_by(archived=False, assigned_staff_id=None)
+               .order_by(Case.created_at).all())
+    assigned = (Case.query.filter_by(archived=False).filter(Case.assigned_staff_id.isnot(None))
+                .order_by(Case.created_at).all())
+    staff_ids = {case.assigned_staff_id for case in assigned}
+    names = {user.id: user.full_name for user in User.query.filter(User.id.in_(staff_ids))}
+    return render_template("admin/cases.html", waiting=waiting, assigned=assigned,
+                           staff=active_staff(), names=names)
+
+
+def get_case_for_admin(case_id):
+    # admins load the case only to change who handles it, never to read it
+    case = db.session.get(Case, case_id)
+    if case is None or case.archived:
+        abort(404)
+    return case
+
+
+@admin.route("/cases/<int:case_id>/assign", methods=["POST"])
+@role_required("admin")
+def assign_case(case_id):
+    case = get_case_for_admin(case_id)
+    form = AssignForm()
+    # only active staff can be chosen, whatever the form sends
+    form.staff_id.choices = [(person.id, person.full_name) for person in active_staff()]
+    if form.validate_on_submit():
+        case.assigned_staff_id = form.staff_id.data
+        db.session.commit()
+        log_action("case assigned", user_id=current_user.id, case_id=case.id,
+                   details=f"to user {form.staff_id.data}")
+        flash(f"Case #{case.id} has been assigned.", "success")
+    else:
+        flash("Please choose a staff member from the list.", "error")
+    return redirect(url_for("admin.cases"))

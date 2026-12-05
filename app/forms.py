@@ -46,3 +46,8 @@ class UserForm(FlaskForm):
 
 class RoleForm(FlaskForm):
     role = SelectField("Role", choices=ROLES)
+
+
+class AssignForm(FlaskForm):
+    # the page fills in the list of active staff from the database
+    staff_id = SelectField("Assign to", coerce=int)
