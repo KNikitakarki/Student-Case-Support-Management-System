@@ -4,8 +4,8 @@ from flask_login import current_user
 from app.audit import log_action
 from app.case_rules import get_case_or_404
 from app.extensions import db
-from app.forms import CaseForm
-from app.models import Case, User
+from app.forms import CaseForm, MessageForm
+from app.models import Case, Message, User
 from app.security import role_required
 
 student = Blueprint("student", __name__, url_prefix="/student")
@@ -44,7 +44,32 @@ def view_case(case_id):
     # names of everyone who wrote a message on this case
     author_ids = {message.author_id for message in case.messages}
     names = {user.id: user.full_name for user in User.query.filter(User.id.in_(author_ids))}
-    return render_template("student/case.html", case=case, staff=staff, names=names)
+    return render_template("student/case.html", case=case, staff=staff, names=names,
+                           form=MessageForm())
+
+
+@student.route("/cases/<int:case_id>/reply", methods=["POST"])
+@role_required("student")
+def reply(case_id):
+    case = get_case_or_404(case_id, current_user)
+    # students reply only when staff have asked them for something
+    if case.status != "Awaiting Student":
+        flash("You can reply when staff ask you for more information.", "error")
+        return redirect(url_for("student.view_case", case_id=case.id))
+
+    form = MessageForm()
+    if form.validate_on_submit():
+        message = Message(author_id=current_user.id)
+        message.set_text(form.text.data)
+        case.messages.append(message)
+        # the case goes back to staff automatically
+        case.status = "In Progress"
+        db.session.commit()
+        log_action("student replied", user_id=current_user.id, case_id=case.id)
+        flash("Your reply has been sent.", "success")
+    else:
+        flash("Please write a reply of up to 2,000 characters.", "error")
+    return redirect(url_for("student.view_case", case_id=case.id))
 
 
 def still_new(case):

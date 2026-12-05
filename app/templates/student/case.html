@@ -35,4 +35,17 @@
   {% else %}
     <p>No messages yet.</p>
   {% endfor %}
+
+  {% if case.status == "Awaiting Student" %}
+    <h2>Reply</h2>
+    <p>Staff have asked you for more information. Your reply goes straight back to them.</p>
+    <form method="post" action="{{ url_for('student.reply', case_id=case.id) }}" novalidate>
+      {{ form.hidden_tag() }}
+      <p>
+        {{ form.text.label }}<br>
+        {{ form.text(rows=5, cols=60) }}
+      </p>
+      <button type="submit">Send reply</button>
+    </form>
+  {% endif %}
 {% endblock %}

@@ -16,3 +16,7 @@ class CaseForm(FlaskForm):
     description = TextAreaField("Tell us what is happening",
                                 validators=[DataRequired(), Length(min=20, max=5000)])
     urgent = BooleanField("This is urgent")
+
+
+class MessageForm(FlaskForm):
+    text = TextAreaField("Your message", validators=[DataRequired(), Length(max=2000)])
