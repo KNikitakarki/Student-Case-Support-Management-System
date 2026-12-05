@@ -17,6 +17,14 @@
   <h2>Your request</h2>
   <p>{{ case.get_description() }}</p>
 
+  {% if case.status == "New" %}
+    <p>
+      You can change or withdraw this request until staff start working on it.
+      <a href="{{ url_for('student.edit_case', case_id=case.id) }}">Edit</a> ·
+      <a href="{{ url_for('student.withdraw_case', case_id=case.id) }}">Withdraw</a>
+    </p>
+  {% endif %}
+
   <h2>Messages</h2>
   {% for message in case.messages %}
     <p>

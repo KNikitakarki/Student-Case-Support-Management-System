@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, redirect, render_template, url_for
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
 from app.audit import log_action
@@ -31,7 +31,7 @@ def new_case():
         db.session.add(case)
         db.session.commit()
         log_action("case created", user_id=current_user.id, case_id=case.id)
-        flash("Your request has been sent.")
+        flash("Your request has been sent.", "success")
         return redirect(url_for("student.view_case", case_id=case.id))
     return render_template("student/new_case.html", form=form)
 
@@ -45,3 +45,54 @@ def view_case(case_id):
     author_ids = {message.author_id for message in case.messages}
     names = {user.id: user.full_name for user in User.query.filter(User.id.in_(author_ids))}
     return render_template("student/case.html", case=case, staff=staff, names=names)
+
+
+def still_new(case):
+    """Students can only change a request while it is New."""
+    if case.status == "New":
+        return True
+    flash("You can only change a request while it is New.", "error")
+    return False
+
+
+@student.route("/cases/<int:case_id>/edit", methods=["GET", "POST"])
+@role_required("student")
+def edit_case(case_id):
+    case = get_case_or_404(case_id, current_user)
+    if not still_new(case):
+        return redirect(url_for("student.view_case", case_id=case.id))
+
+    form = CaseForm()
+    if form.validate_on_submit():
+        case.category = form.category.data
+        case.priority = "Urgent" if form.urgent.data else "Normal"
+        case.set_description(form.description.data)
+        db.session.commit()
+        log_action("case edited", user_id=current_user.id, case_id=case.id)
+        flash("Your request has been updated.", "success")
+        return redirect(url_for("student.view_case", case_id=case.id))
+
+    # fill the form with the saved request when the page first opens
+    if request.method == "GET":
+        form.category.data = case.category
+        form.description.data = case.get_description()
+        form.urgent.data = case.priority == "Urgent"
+    return render_template("student/edit_case.html", form=form, case=case)
+
+
+@student.route("/cases/<int:case_id>/withdraw", methods=["GET", "POST"])
+@role_required("student")
+def withdraw_case(case_id):
+    case = get_case_or_404(case_id, current_user)
+    if not still_new(case):
+        return redirect(url_for("student.view_case", case_id=case.id))
+
+    # the page asks "are you sure?" first; only the button (a POST) deletes
+    if request.method == "POST":
+        db.session.delete(case)
+        db.session.commit()
+        # the audit entry stays after the case is gone
+        log_action("case withdrawn", user_id=current_user.id, case_id=case_id)
+        flash("Your request has been withdrawn.", "success")
+        return redirect(url_for("student.dashboard"))
+    return render_template("student/withdraw.html", case=case)
