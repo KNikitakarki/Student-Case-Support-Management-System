@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block title %}Ask for support · Student Support{% endblock %}
+
+{% block content %}
+  <h1>Ask for support</h1>
+  {% set button = "Send request" %}
+  {% include "student/_case_form.html" %}
+{% endblock %}

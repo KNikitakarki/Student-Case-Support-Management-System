@@ -1,6 +1,28 @@
 {% extends "base.html" %}
 
+{% block title %}My support requests · Student Support{% endblock %}
+
 {% block content %}
   <h1>My support requests</h1>
-  <p>Your requests will appear here.</p>
+  <p><a href="{{ url_for('student.new_case') }}">Ask for support</a></p>
+
+  {% if cases %}
+    <table>
+      <thead>
+        <tr><th>Request</th><th>Category</th><th>Status</th><th>Sent</th></tr>
+      </thead>
+      <tbody>
+        {% for case in cases %}
+          <tr>
+            <td><a href="{{ url_for('student.view_case', case_id=case.id) }}">#{{ case.id }}</a></td>
+            <td>{{ case.category }}</td>
+            <td>{{ case.status }}</td>
+            <td>{{ case.created_at.strftime("%d %b %Y") }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>You haven't sent any requests yet.</p>
+  {% endif %}
 {% endblock %}

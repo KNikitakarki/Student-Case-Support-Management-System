@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Request #{{ case.id }} · Student Support{% endblock %}
+
+{% block content %}
+  <h1>Request #{{ case.id }}</h1>
+  <p><a href="{{ url_for('student.dashboard') }}">Back to my requests</a></p>
+
+  <table>
+    <tr><th>Category</th><td>{{ case.category }}</td></tr>
+    <tr><th>Status</th><td>{{ case.status }}</td></tr>
+    <tr><th>Priority</th><td>{{ case.priority }}</td></tr>
+    <tr><th>Handled by</th><td>{{ staff.full_name if staff else "Not assigned yet" }}</td></tr>
+    <tr><th>Sent</th><td>{{ case.created_at.strftime("%d %b %Y, %H:%M") }}</td></tr>
+  </table>
+
+  <h2>Your request</h2>
+  <p>{{ case.get_description() }}</p>
+
+  {% if case.status == "New" %}
+    <p>
+      You can change or withdraw this request until staff start working on it.
+      <a href="{{ url_for('student.edit_case', case_id=case.id) }}">Edit</a> ·
+      <a href="{{ url_for('student.withdraw_case', case_id=case.id) }}">Withdraw</a>
+    </p>
+  {% endif %}
+
+  <h2>Messages</h2>
+  {% for message in case.messages %}
+    <p>
+      <strong>{{ names.get(message.author_id, "Support staff") }}</strong>,
+      {{ message.created_at.strftime("%d %b %Y, %H:%M") }}<br>
+      {{ message.get_text() }}
+    </p>
+  {% else %}
+    <p>No messages yet.</p>
+  {% endfor %}
+
+  {% if case.status == "Awaiting Student" %}
+    <h2>Reply</h2>
+    <p>Staff have asked you for more information. Your reply goes straight back to them.</p>
+    <form method="post" action="{{ url_for('student.reply', case_id=case.id) }}" novalidate>
+      {{ form.hidden_tag() }}
+      <p>
+        {{ form.text.label }}<br>
+        {{ form.text(rows=5, cols=60) }}
+      </p>
+      <button type="submit">Send reply</button>
+    </form>
+  {% endif %}
+{% endblock %}
