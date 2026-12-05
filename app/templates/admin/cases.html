@@ -23,6 +23,12 @@
           <button type="submit">Assign</button>
         </form>
       {% endif %}
+      {% if case.status == "Closed" %}
+        <form method="post" action="{{ url_for('admin.archive_case', case_id=case.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">Archive</button>
+        </form>
+      {% endif %}
     </td>
   </tr>
 {% endmacro %}
@@ -30,6 +36,7 @@
 {% block content %}
   <h1>Cases</h1>
   <p>Only the details needed to assign a case are shown here. The request text stays private between the student and their staff member.</p>
+  <p>Closed cases can be archived. Archived cases are read-only and leave every list.</p>
   {% if not staff %}
     <p>There are no active staff accounts to assign cases to.</p>
   {% endif %}

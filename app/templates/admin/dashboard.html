@@ -7,6 +7,7 @@
   <p>User and case tools:</p>
   <ul>
     <li><a href="{{ url_for('admin.users') }}">Users</a>: create accounts, change roles, activate or deactivate</li>
-    <li><a href="{{ url_for('admin.cases') }}">Cases</a>: assign cases to staff</li>
+    <li><a href="{{ url_for('admin.cases') }}">Cases</a>: assign cases to staff, archive closed cases</li>
+    <li><a href="{{ url_for('admin.audit_log') }}">Audit log</a>: see who did what, and when</li>
   </ul>
 {% endblock %}

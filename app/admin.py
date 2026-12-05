@@ -4,7 +4,7 @@ from flask_login import current_user
 from app.audit import log_action
 from app.extensions import db
 from app.forms import AssignForm, RoleForm, UserForm
-from app.models import ROLES, Case, User
+from app.models import ROLES, AuditLog, Case, User
 from app.security import hash_password, role_required
 
 admin = Blueprint("admin", __name__, url_prefix="/admin")
@@ -142,3 +142,28 @@ def assign_case(case_id):
     else:
         flash("Please choose a staff member from the list.", "error")
     return redirect(url_for("admin.cases"))
+
+
+@admin.route("/cases/<int:case_id>/archive", methods=["POST"])
+@role_required("admin")
+def archive_case(case_id):
+    case = get_case_for_admin(case_id)
+    # only closed cases can be archived; archived cases are read-only and hidden from lists
+    if case.status != "Closed":
+        flash("Only closed cases can be archived.", "error")
+    else:
+        case.archived = True
+        db.session.commit()
+        log_action("case archived", user_id=current_user.id, case_id=case.id)
+        flash(f"Case #{case.id} has been archived.", "success")
+    return redirect(url_for("admin.cases"))
+
+
+@admin.route("/audit")
+@role_required("admin")
+def audit_log():
+    # the latest 200 entries, newest first; this page can only read the log
+    entries = AuditLog.query.order_by(AuditLog.id.desc()).limit(200).all()
+    user_ids = {entry.user_id for entry in entries}
+    names = {user.id: user.full_name for user in User.query.filter(User.id.in_(user_ids))}
+    return render_template("admin/audit.html", entries=entries, names=names)
