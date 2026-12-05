@@ -1,0 +1,37 @@
+{# small pieces used on many pages #}
+
+{# a coloured label for each status #}
+{% macro status_badge(status) -%}
+  {%- set colours = {"New": "secondary", "In Progress": "primary", "Awaiting Student": "warning", "Closed": "success"} -%}
+  <span class="badge text-bg-{{ colours.get(status, 'light') }}">{{ status }}</span>
+{%- endmacro %}
+
+{# urgent requests stand out in red #}
+{% macro priority_badge(priority) -%}
+  {%- if priority == "Urgent" -%}
+    <span class="badge text-bg-danger">Urgent</span>
+  {%- else -%}
+    Normal
+  {%- endif -%}
+{%- endmacro %}
+
+{# a form field with its label and any error messages #}
+{% macro form_field(field, css="form-control") -%}
+  <div class="mb-3">
+    {{ field.label(class="form-label") }}
+    {{ field(class=css ~ (" is-invalid" if field.errors else ""), **kwargs) }}
+    {% for error in field.errors %}
+      <div class="invalid-feedback">{{ error }}</div>
+    {% endfor %}
+  </div>
+{%- endmacro %}
+
+{# one message or note, with who wrote it and when #}
+{% macro entry(author, created_at, text) -%}
+  <div class="card mb-2">
+    <div class="card-body">
+      <p class="card-subtitle mb-2 text-body-secondary small">{{ author }}, {{ created_at.strftime("%d %b %Y, %H:%M") }}</p>
+      <p class="card-text case-text">{{ text }}</p>
+    </div>
+  </div>
+{%- endmacro %}

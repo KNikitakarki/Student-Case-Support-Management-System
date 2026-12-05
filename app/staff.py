@@ -1,3 +1,5 @@
+from collections import Counter
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user
 
@@ -20,18 +22,21 @@ def names_of(user_ids):
 @role_required("staff")
 def dashboard():
     # only the cases assigned to this staff member
-    query = Case.query.filter_by(assigned_staff_id=current_user.id, archived=False)
+    # ("Urgent" sorts after "Normal", so descending puts urgent cases first, then the oldest)
+    cases = (Case.query.filter_by(assigned_staff_id=current_user.id, archived=False)
+             .order_by(Case.priority.desc(), Case.created_at).all())
+    # how many cases have each status, and how many are urgent
+    counts = Counter(case.status for case in cases)
+    urgent = sum(1 for case in cases if case.priority == "Urgent")
     # the filter only accepts the fixed status names
     status = request.args.get("status", "")
     if status in STATUSES:
-        query = query.filter_by(status=status)
+        cases = [case for case in cases if case.status == status]
     else:
         status = ""
-    # "Urgent" sorts after "Normal", so descending puts urgent cases first, then the oldest
-    cases = query.order_by(Case.priority.desc(), Case.created_at).all()
     students = names_of({case.student_id for case in cases})
-    return render_template("staff/dashboard.html", cases=cases, students=students,
-                           statuses=STATUSES, status=status)
+    return render_template("staff/dashboard.html", cases=cases, students=students, counts=counts,
+                           urgent=urgent, statuses=STATUSES, status=status)
 
 
 @staff.route("/cases/<int:case_id>")

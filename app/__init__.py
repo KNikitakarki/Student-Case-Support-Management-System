@@ -63,7 +63,8 @@ def create_app(config_name=None):
     @app.after_request
     def add_security_headers(response):
         """Extra browser protections on every page."""
-        response.headers["Content-Security-Policy"] = "default-src 'self'"
+        # only our own files; Bootstrap's small icons are data: images
+        response.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:"
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "same-origin"

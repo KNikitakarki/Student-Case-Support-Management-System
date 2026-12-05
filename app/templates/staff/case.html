@@ -1,81 +1,82 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge, priority_badge, form_field, entry %}
 
 {% block title %}Case #{{ case.id }} · Student Support{% endblock %}
 
 {% block content %}
-  <h1>Case #{{ case.id }}</h1>
-  <p><a href="{{ url_for('staff.dashboard') }}">Back to my cases</a></p>
+  <p><a href="{{ url_for('staff.dashboard') }}">&larr; Back to my cases</a></p>
+  <h1>Case #{{ case.id }} <span class="fs-5 align-middle">{{ status_badge(case.status) }} {{ priority_badge(case.priority) if case.priority == "Urgent" }}</span></h1>
 
-  <table>
-    <tr><th>Student</th><td>{{ student.full_name if student else "Unknown" }}</td></tr>
-    <tr><th>Student number</th><td>{{ student.student_number if student else "" }}</td></tr>
-    <tr><th>Course</th><td>{{ student.course if student else "" }}</td></tr>
-    <tr><th>Category</th><td>{{ case.category }}</td></tr>
-    <tr><th>Status</th><td>{{ case.status }}</td></tr>
-    <tr><th>Priority</th><td>{{ case.priority }}</td></tr>
-    <tr><th>Sent</th><td>{{ case.created_at.strftime("%d %b %Y, %H:%M") }}</td></tr>
-  </table>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <table class="table bg-white w-auto">
+        <tr><th scope="row">Student</th><td>{{ student.full_name if student else "Unknown" }}</td></tr>
+        <tr><th scope="row">Student number</th><td>{{ student.student_number if student else "" }}</td></tr>
+        <tr><th scope="row">Course</th><td>{{ student.course if student else "" }}</td></tr>
+        <tr><th scope="row">Category</th><td>{{ case.category }}</td></tr>
+        <tr><th scope="row">Sent</th><td>{{ case.created_at.strftime("%d %b %Y, %H:%M") }}</td></tr>
+      </table>
 
-  {% if case.archived %}
-    <p>This case is archived. It can be read but not changed.</p>
-  {% else %}
-    <h2>Update the case</h2>
-    <form method="post" action="{{ url_for('staff.change_status', case_id=case.id) }}" novalidate>
-      {{ status_form.hidden_tag() }}
-      <p>
-        {{ status_form.status.label }} {{ status_form.status() }}
-        {{ status_form.priority.label }} {{ status_form.priority() }}
-      </p>
-      <p>From {{ case.status }}, a case can go to: {{ next_statuses | join(", ") }}.</p>
-      <button type="submit">Save</button>
-    </form>
-  {% endif %}
+      <h2 class="h4">The request</h2>
+      <div class="card mb-4"><div class="card-body case-text">{{ case.get_description() }}</div></div>
 
-  <h2>The request</h2>
-  <p>{{ case.get_description() }}</p>
+      <h2 class="h4">Messages with the student</h2>
+      {% for message in case.messages %}
+        {{ entry(names.get(message.author_id, "Unknown"), message.created_at, message.get_text()) }}
+      {% else %}
+        <p class="text-body-secondary">No messages yet.</p>
+      {% endfor %}
 
-  <h2>Messages with the student</h2>
-  {% for message in case.messages %}
-    <p>
-      <strong>{{ names.get(message.author_id, "Unknown") }}</strong>,
-      {{ message.created_at.strftime("%d %b %Y, %H:%M") }}<br>
-      {{ message.get_text() }}
-    </p>
-  {% else %}
-    <p>No messages yet.</p>
-  {% endfor %}
+      {% if not case.archived %}
+        <form method="post" action="{{ url_for('staff.send_message', case_id=case.id) }}" class="mt-3" novalidate>
+          {{ message_form.hidden_tag() }}
+          <div class="mb-3">
+            {{ message_form.text.label(text="Message to the student", class="form-label") }}
+            {{ message_form.text(class="form-control", rows=4) }}
+          </div>
+          <p class="small text-body-secondary">To ask the student for information, also set the status to Awaiting Student.</p>
+          <button type="submit" class="btn btn-primary">Send message</button>
+        </form>
+      {% endif %}
+    </div>
 
-  {% if not case.archived %}
-    <form method="post" action="{{ url_for('staff.send_message', case_id=case.id) }}" novalidate>
-      {{ message_form.hidden_tag() }}
-      <p>
-        {{ message_form.text.label(text="Message to the student") }}<br>
-        {{ message_form.text(rows=4, cols=60) }}
-      </p>
-      <p>To ask the student for information, also set the status to Awaiting Student.</p>
-      <button type="submit">Send message</button>
-    </form>
-  {% endif %}
+    <div class="col-lg-4">
+      {% if case.archived %}
+        <div class="alert alert-secondary">This case is archived. It can be read but not changed.</div>
+      {% else %}
+        <div class="card mb-4">
+          <div class="card-body">
+            <h2 class="h5">Update the case</h2>
+            <form method="post" action="{{ url_for('staff.change_status', case_id=case.id) }}" novalidate>
+              {{ status_form.hidden_tag() }}
+              {{ form_field(status_form.status, css="form-select") }}
+              {{ form_field(status_form.priority, css="form-select") }}
+              <p class="small text-body-secondary">From {{ case.status }}, a case can go to: {{ next_statuses | join(", ") }}.</p>
+              <button type="submit" class="btn btn-primary">Save</button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
 
-  <h2>Staff notes (never shown to the student)</h2>
-  {% for note in case.staff_notes %}
-    <p>
-      <strong>{{ names.get(note.author_id, "Unknown") }}</strong>,
-      {{ note.created_at.strftime("%d %b %Y, %H:%M") }}<br>
-      {{ note.get_text() }}
-    </p>
-  {% else %}
-    <p>No notes yet.</p>
-  {% endfor %}
+      <div class="card border-warning">
+        <div class="card-body">
+          <h2 class="h5">Staff notes</h2>
+          <p class="small text-body-secondary">Never shown to the student.</p>
+          {% for note in case.staff_notes %}
+            {{ entry(names.get(note.author_id, "Unknown"), note.created_at, note.get_text()) }}
+          {% else %}
+            <p class="text-body-secondary">No notes yet.</p>
+          {% endfor %}
 
-  {% if not case.archived %}
-    <form method="post" action="{{ url_for('staff.add_note', case_id=case.id) }}" novalidate>
-      {{ note_form.hidden_tag() }}
-      <p>
-        {{ note_form.note.label }}<br>
-        {{ note_form.note(rows=3, cols=60) }}
-      </p>
-      <button type="submit">Save note</button>
-    </form>
-  {% endif %}
+          {% if not case.archived %}
+            <form method="post" action="{{ url_for('staff.add_note', case_id=case.id) }}" novalidate>
+              {{ note_form.hidden_tag() }}
+              {{ form_field(note_form.note, rows=3) }}
+              <button type="submit" class="btn btn-outline-primary">Save note</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
 {% endblock %}

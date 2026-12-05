@@ -3,12 +3,14 @@
 {% block title %}Withdraw request #{{ case.id }} · Student Support{% endblock %}
 
 {% block content %}
-  <h1>Withdraw request #{{ case.id }}?</h1>
-  <p>Are you sure? The request will be deleted and staff won't see it any more. This can't be undone.</p>
+  <div class="p-4 bg-white rounded border">
+    <h1 class="h3">Withdraw request #{{ case.id }}?</h1>
+    <p>Are you sure? The request will be deleted and staff won't see it any more. This can't be undone.</p>
 
-  <form method="post">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button type="submit">Yes, withdraw it</button>
-    <a href="{{ url_for('student.view_case', case_id=case.id) }}">No, keep it</a>
-  </form>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-danger">Yes, withdraw it</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('student.view_case', case_id=case.id) }}">No, keep it</a>
+    </form>
+  </div>
 {% endblock %}

@@ -3,8 +3,8 @@
 {% block title %}Edit request #{{ case.id }} · Student Support{% endblock %}
 
 {% block content %}
+  <p><a href="{{ url_for('student.view_case', case_id=case.id) }}">&larr; Back to the request</a></p>
   <h1>Edit request #{{ case.id }}</h1>
-  <p><a href="{{ url_for('student.view_case', case_id=case.id) }}">Back to the request</a></p>
   {% set button = "Save changes" %}
   {% include "student/_case_form.html" %}
 {% endblock %}

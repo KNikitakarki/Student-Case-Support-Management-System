@@ -1,28 +1,53 @@
 {% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
 
 {% block title %}My support requests · Student Support{% endblock %}
 
 {% block content %}
-  <h1>My support requests</h1>
-  <p><a href="{{ url_for('student.new_case') }}">Ask for support</a></p>
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>My support requests</h1>
+    <a class="btn btn-primary" href="{{ url_for('student.new_case') }}">Ask for support</a>
+  </div>
+
+  {% if counts["Awaiting Student"] %}
+    <div class="alert alert-warning">
+      Staff need more information from you on {{ counts["Awaiting Student"] }}
+      request{{ "s" if counts["Awaiting Student"] > 1 }}. Open the request to reply.
+    </div>
+  {% endif %}
+
+  <div class="row g-3 mb-4">
+    {% for status in statuses %}
+      <div class="col-6 col-md-3">
+        <div class="card text-center h-100">
+          <div class="card-body">
+            <div class="count">{{ counts[status] }}</div>
+            {{ status_badge(status) }}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
 
   {% if cases %}
-    <table>
-      <thead>
-        <tr><th>Request</th><th>Category</th><th>Status</th><th>Sent</th></tr>
-      </thead>
-      <tbody>
-        {% for case in cases %}
-          <tr>
-            <td><a href="{{ url_for('student.view_case', case_id=case.id) }}">#{{ case.id }}</a></td>
-            <td>{{ case.category }}</td>
-            <td>{{ case.status }}</td>
-            <td>{{ case.created_at.strftime("%d %b %Y") }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="table table-hover bg-white align-middle">
+        <thead>
+          <tr><th>Request</th><th>Category</th><th>Status</th><th>Sent</th></tr>
+        </thead>
+        <tbody>
+          {% for case in cases %}
+            <tr>
+              <td><a href="{{ url_for('student.view_case', case_id=case.id) }}">#{{ case.id }}</a></td>
+              <td>{{ case.category }}</td>
+              <td>{{ status_badge(case.status) }}</td>
+              <td>{{ case.created_at.strftime("%d %b %Y") }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   {% else %}
-    <p>You haven't sent any requests yet.</p>
+    <p class="text-body-secondary">You haven't sent any requests yet. When you do, you can follow them here.</p>
   {% endif %}
 {% endblock %}

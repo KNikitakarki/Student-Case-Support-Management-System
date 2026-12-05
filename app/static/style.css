@@ -1,0 +1,24 @@
+/* small additions to Bootstrap */
+
+body {
+  background-color: #f5f6f8;
+}
+
+/* keep the line breaks people type in requests, messages and notes */
+.case-text {
+  white-space: pre-wrap;
+}
+
+/* the big numbers on the dashboards */
+.count {
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* make the keyboard focus easy to see */
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #ffbf47;
+  outline-offset: 2px;
+}

@@ -1,27 +1,18 @@
-  <div class="emergency">
+{% from "_macros.html" import form_field %}
+  <div class="alert alert-danger" role="note">
     <strong>This service is not for emergencies.</strong>
     If you or someone else is in danger, call 999.
     For urgent mental health support, call NHS 111 or text SHOUT to 85258.
   </div>
 
-  <form method="post" novalidate>
+  <form method="post" class="bg-white p-4 rounded border" novalidate>
     {{ form.hidden_tag() }}
-
-    <p>
-      {{ form.category.label }}<br>
-      {{ form.category() }}
-      {% for error in form.category.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
-    </p>
-
-    <p>
-      {{ form.description.label }}<br>
-      {{ form.description(rows=8, cols=60) }}
-      {% for error in form.description.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
-    </p>
-
-    <p>{{ form.urgent() }} {{ form.urgent.label }}</p>
-
-    <p>Only you and the staff member handling your request can read what you write.</p>
-
-    <button type="submit">{{ button }}</button>
+    {{ form_field(form.category, css="form-select") }}
+    {{ form_field(form.description, rows=8) }}
+    <div class="form-check mb-3">
+      {{ form.urgent(class="form-check-input") }}
+      {{ form.urgent.label(class="form-check-label") }}
+    </div>
+    <p class="text-body-secondary">Only you and the staff member handling your request can read what you write.</p>
+    <button type="submit" class="btn btn-primary">{{ button }}</button>
   </form>

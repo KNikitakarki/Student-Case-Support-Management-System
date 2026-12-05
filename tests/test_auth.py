@@ -71,7 +71,7 @@ def test_session_ends_after_30_minutes(app):
 
 def test_security_headers_are_set(client):
     response = client.get("/")
-    assert response.headers["Content-Security-Policy"] == "default-src 'self'"
+    assert response.headers["Content-Security-Policy"] == "default-src 'self'; img-src 'self' data:"
     assert response.headers["X-Frame-Options"] == "DENY"
     assert response.headers["X-Content-Type-Options"] == "nosniff"
 

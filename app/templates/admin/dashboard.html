@@ -4,10 +4,30 @@
 
 {% block content %}
   <h1>Admin</h1>
-  <p>User and case tools:</p>
-  <ul>
-    <li><a href="{{ url_for('admin.users') }}">Users</a>: create accounts, change roles, activate or deactivate</li>
-    <li><a href="{{ url_for('admin.cases') }}">Cases</a>: assign cases to staff, archive closed cases</li>
-    <li><a href="{{ url_for('admin.audit_log') }}">Audit log</a>: see who did what, and when</li>
-  </ul>
+
+  <div class="row g-3 mb-4">
+    {% for label, number, link in [
+        ("Active students", counts["students"], url_for("admin.users")),
+        ("Active staff", counts["staff"], url_for("admin.users")),
+        ("Waiting to be assigned", counts["waiting"], url_for("admin.cases")),
+        ("Open cases", counts["open"], url_for("admin.cases")),
+        ("Closed, ready to archive", counts["to_archive"], url_for("admin.cases")),
+      ] %}
+      <div class="col-6 col-md">
+        <a class="card text-center h-100 text-decoration-none" href="{{ link }}">
+          <div class="card-body">
+            <div class="count">{{ number }}</div>
+            <div>{{ label }}</div>
+          </div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+
+  <h2 class="h4">User and case tools</h2>
+  <div class="list-group">
+    <a class="list-group-item list-group-item-action" href="{{ url_for('admin.users') }}"><strong>Users</strong>: create accounts, change roles, activate or deactivate</a>
+    <a class="list-group-item list-group-item-action" href="{{ url_for('admin.cases') }}"><strong>Cases</strong>: assign cases to staff, archive closed cases</a>
+    <a class="list-group-item list-group-item-action" href="{{ url_for('admin.audit_log') }}"><strong>Audit log</strong>: see who did what, and when</a>
+  </div>
 {% endblock %}
