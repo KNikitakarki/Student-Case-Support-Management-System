@@ -15,8 +15,20 @@
     <tr><th>Priority</th><td>{{ case.priority }}</td></tr>
     <tr><th>Sent</th><td>{{ case.created_at.strftime("%d %b %Y, %H:%M") }}</td></tr>
   </table>
+
   {% if case.archived %}
     <p>This case is archived. It can be read but not changed.</p>
+  {% else %}
+    <h2>Update the case</h2>
+    <form method="post" action="{{ url_for('staff.change_status', case_id=case.id) }}" novalidate>
+      {{ status_form.hidden_tag() }}
+      <p>
+        {{ status_form.status.label }} {{ status_form.status() }}
+        {{ status_form.priority.label }} {{ status_form.priority() }}
+      </p>
+      <p>From {{ case.status }}, a case can go to: {{ next_statuses | join(", ") }}.</p>
+      <button type="submit">Save</button>
+    </form>
   {% endif %}
 
   <h2>The request</h2>
@@ -33,6 +45,18 @@
     <p>No messages yet.</p>
   {% endfor %}
 
+  {% if not case.archived %}
+    <form method="post" action="{{ url_for('staff.send_message', case_id=case.id) }}" novalidate>
+      {{ message_form.hidden_tag() }}
+      <p>
+        {{ message_form.text.label(text="Message to the student") }}<br>
+        {{ message_form.text(rows=4, cols=60) }}
+      </p>
+      <p>To ask the student for information, also set the status to Awaiting Student.</p>
+      <button type="submit">Send message</button>
+    </form>
+  {% endif %}
+
   <h2>Staff notes (never shown to the student)</h2>
   {% for note in case.staff_notes %}
     <p>
@@ -43,4 +67,15 @@
   {% else %}
     <p>No notes yet.</p>
   {% endfor %}
+
+  {% if not case.archived %}
+    <form method="post" action="{{ url_for('staff.add_note', case_id=case.id) }}" novalidate>
+      {{ note_form.hidden_tag() }}
+      <p>
+        {{ note_form.note.label }}<br>
+        {{ note_form.note(rows=3, cols=60) }}
+      </p>
+      <button type="submit">Save note</button>
+    </form>
+  {% endif %}
 {% endblock %}
