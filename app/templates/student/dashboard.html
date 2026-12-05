@@ -9,6 +9,8 @@
     <a class="btn btn-primary" href="{{ url_for('student.new_case') }}">Ask for support</a>
   </div>
 
+  {% include "_emergency.html" %}
+
   {% if counts["Awaiting Student"] %}
     <div class="alert alert-warning">
       Staff need more information from you on {{ counts["Awaiting Student"] }}

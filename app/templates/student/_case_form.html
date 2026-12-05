@@ -1,9 +1,5 @@
 {% from "_macros.html" import form_field %}
-  <div class="alert alert-danger" role="note">
-    <strong>This service is not for emergencies.</strong>
-    If you or someone else is in danger, call 999.
-    For urgent mental health support, call NHS 111 or text SHOUT to 85258.
-  </div>
+  {% include "_emergency.html" %}
 
   <form method="post" class="bg-white p-4 rounded border" novalidate>
     {{ form.hidden_tag() }}
@@ -13,6 +9,9 @@
       {{ form.urgent(class="form-check-input") }}
       {{ form.urgent.label(class="form-check-label") }}
     </div>
-    <p class="text-body-secondary">Only you and the staff member handling your request can read what you write.</p>
+    <p class="text-body-secondary">
+      Only you and the staff member handling your request can read what you write.
+      <a href="{{ url_for('main.privacy') }}">How we use your information</a>.
+    </p>
     <button type="submit" class="btn btn-primary">{{ button }}</button>
   </form>

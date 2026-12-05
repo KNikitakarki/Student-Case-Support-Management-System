@@ -43,5 +43,9 @@
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+
+  <footer class="container py-3 border-top small">
+    <a href="{{ url_for('main.privacy') }}">Privacy: how we use your information</a>
+  </footer>
 </body>
 </html>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy · Student Support{% endblock %}
+
+{% block content %}
+  <div class="bg-white p-4 rounded border">
+    <h1>Privacy: how we use your information</h1>
+    <p class="lead">This page explains what Student Support stores, why, who can see it, and how long we keep it.</p>
+
+    <h2 class="h4">What we store</h2>
+    <ul>
+      <li>Your account: name, university email, student number and course.</li>
+      <li>Your requests: the category, what you write, whether it is urgent, and its status.</li>
+      <li>Messages between you and the staff member handling your request.</li>
+      <li>Short notes that staff write about your case.</li>
+      <li>A record of actions, such as logins and changes to cases, to keep the service safe.</li>
+    </ul>
+    <p>We don't ask for anything else, such as your home address or date of birth.</p>
+
+    <h2 class="h4">Why we store it</h2>
+    <p>Only to give you student support. We don't use it for marketing or anything else.</p>
+    <p>Requests can include health or disability details. The law calls these "special category" data, so they get extra protection.</p>
+
+    <h2 class="h4">Who can see it</h2>
+    <ul>
+      <li><strong>You</strong> can see your requests and messages.</li>
+      <li><strong>The staff member assigned to your request</strong> can see your request, your messages and their notes. No other staff member can.</li>
+      <li><strong>Admins</strong> see only basic details, such as the category and date, so they can pass your request to the right person. They can't read what you write.</li>
+    </ul>
+
+    <h2 class="h4">How we protect it</h2>
+    <p>What you write, the messages and the staff notes are encrypted in the database. Passwords are never stored, only a secure hash of them. Every time staff open a case, it is recorded.</p>
+
+    <h2 class="h4">How long we keep it</h2>
+    <p>After your request is closed, an admin archives it. Archived requests are kept only as long as the university's retention policy allows, and then deleted.</p>
+
+    <h2 class="h4">Your rights</h2>
+    <p>You can ask to see the information we hold about you, including staff notes, and ask us to correct it. You can also complain to the Information Commissioner's Office (ICO).</p>
+    <p>To do this, contact the university's data protection officer at dataprotection@university.example.</p>
+  </div>
+
+  <div class="mt-4">{% include "_emergency.html" %}</div>
+{% endblock %}
