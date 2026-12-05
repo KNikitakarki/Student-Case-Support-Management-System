@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Add a user · Student Support{% endblock %}
+
+{% block content %}
+  <h1>Add a user</h1>
+  <p><a href="{{ url_for('admin.users') }}">Back to users</a></p>
+
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {% for field in [form.full_name, form.email, form.role, form.student_number, form.course, form.password] %}
+      <p>
+        {{ field.label }}<br>
+        {{ field(autocomplete="new-password" if field.name == "password" else "off") }}
+        {% for error in field.errors %}<br><span class="error">{{ error }}</span>{% endfor %}
+      </p>
+    {% endfor %}
+    <p>Give the user their first password in person. Only its hash is saved.</p>
+    <button type="submit">Add user</button>
+  </form>
+{% endblock %}
