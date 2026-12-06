@@ -45,6 +45,14 @@ def test_admin_pages_refuse_students_and_staff(client, demo, login):
         client.post("/logout")
 
 
+def test_user_list_shows_everyone_but_no_password_hashes(client, demo, login):
+    login(ADMIN)
+    page = client.get("/admin/users").data
+    for name in (b"Alex Admin", b"Sam Wellbeing", b"Priya Finance", b"Amy Student", b"Ben Student"):
+        assert name in page
+    assert b"$argon2" not in page
+
+
 def test_admin_can_create_a_user(app, client, demo, login):
     login(ADMIN)
     client.post("/admin/users/new", data=NEW_STAFF)

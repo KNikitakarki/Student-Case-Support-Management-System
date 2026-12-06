@@ -1,4 +1,5 @@
 import os
+import secrets
 from datetime import timedelta
 
 from cryptography.fernet import Fernet
@@ -25,14 +26,20 @@ class Config:
     # refuse requests bigger than 64 KB
     MAX_CONTENT_LENGTH = 64 * 1024
 
+    # demo accounts share a known password, so they are only allowed where a setting says so
+    ALLOW_DEMO_DATA = False
+
 
 class DevelopmentConfig(Config):
     DEBUG = True
+    ALLOW_DEMO_DATA = True
 
 
 class TestingConfig(Config):
     TESTING = True
-    SECRET_KEY = "test-secret-key"
+    ALLOW_DEMO_DATA = True
+    # new random keys every time the tests run
+    SECRET_KEY = secrets.token_hex(32)
     FERNET_KEY = Fernet.generate_key().decode()
     # tests post forms directly; one test switches this back on to check CSRF
     WTF_CSRF_ENABLED = False
@@ -45,6 +52,8 @@ class ProductionConfig(Config):
     DEBUG = False
     # only send the session cookie over HTTPS
     SESSION_COOKIE_SECURE = True
+    # the live app runs behind nginx (see the deployment guide)
+    BEHIND_PROXY = True
 
 
 configs = {

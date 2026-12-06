@@ -103,6 +103,12 @@ def test_staff_cannot_open_student_pages(client, demo, login):
     assert client.get("/student/").status_code == 403
 
 
+def test_edit_page_shows_the_saved_request(app, client, demo, login):
+    login(AMY)
+    page = client.get(f"/student/cases/{case_id(app, 'Wellbeing')}/edit").data
+    assert b"stressed about my exams" in page
+
+
 def test_student_can_edit_a_new_request(app, client, demo, login):
     login(AMY)
     wellbeing = case_id(app, "Wellbeing")
