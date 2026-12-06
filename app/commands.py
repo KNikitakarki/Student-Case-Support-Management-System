@@ -1,15 +1,17 @@
 import click
+from flask import current_app
 
+from app.audit import log_action
 from app.extensions import db
 from app.models import Case, Message, StaffNote, User
-from app.security import hash_password
+from app.security import MIN_PASSWORD_LENGTH, hash_password, password_is_strong
 
-# for local demos only, written in the README
-DEMO_PASSWORD = "DemoPass-2026!"
+# for local demos only, written in the README (seed-demo won't run in production)
+DEMO_PASSWORD = "DemoPass-2026!"  # nosec B105
 
 
 def register_commands(app):
-    """Add the flask init-db and flask seed-demo commands."""
+    """Add the flask init-db, create-admin and seed-demo commands."""
 
     @app.cli.command("init-db")
     def init_db():
@@ -17,9 +19,35 @@ def register_commands(app):
         db.create_all()
         click.echo("Databases created.")
 
+    @app.cli.command("create-admin")
+    @click.option("--name", prompt="Full name")
+    @click.option("--email", prompt="Email")
+    # the password is typed twice and never shown on screen
+    @click.password_option(prompt=f"Password (at least {MIN_PASSWORD_LENGTH} characters)")
+    def create_admin(name, email, password):
+        """Create an admin account, for example the first admin on a live system."""
+        email = email.strip().lower()
+        if not password_is_strong(password):
+            click.echo(f"The password must be at least {MIN_PASSWORD_LENGTH} characters.")
+            return
+        if User.query.filter_by(email=email).first():
+            click.echo("Someone already has this email.")
+            return
+        user = User(full_name=name.strip(), email=email, role="admin",
+                    password_hash=hash_password(password))
+        db.session.add(user)
+        db.session.commit()
+        log_action("user created",
+                   details=f"{user.full_name} (user {user.id}) as admin, from the command line")
+        click.echo(f"{user.full_name} can now log in as an admin.")
+
     @app.cli.command("seed-demo")
     def seed_demo():
         """Add demo users and cases. All of it is invented."""
+        # the demo password is public, so these accounts must never reach a live system
+        if not current_app.config["ALLOW_DEMO_DATA"]:
+            click.echo("Demo data is not allowed in production.")
+            return
         if User.query.first():
             click.echo("Demo data is already there.")
             return

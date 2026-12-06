@@ -2,6 +2,7 @@ import os
 
 from flask import Flask, render_template
 from flask_login import current_user
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.config import configs
 from app.extensions import csrf, db, limiter, login_manager
@@ -19,6 +20,10 @@ def create_app(config_name=None):
         for key in ("SECRET_KEY", "FERNET_KEY"):
             if not app.config.get(key):
                 raise RuntimeError(f"{key} is missing. Add it to the .env file.")
+
+    # behind nginx, take the visitor's real address from nginx, so login limits count each visitor
+    if app.config.get("BEHIND_PROXY"):
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
     # the database files live in the instance folder
     os.makedirs(app.instance_path, exist_ok=True)
