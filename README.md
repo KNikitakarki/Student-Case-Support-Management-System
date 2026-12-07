@@ -61,6 +61,8 @@ flask --app wsgi run
 
 Open http://127.0.0.1:5000 and log in with one of the demo accounts below. Stop the app with Ctrl + C.
 
+On a Mac, port 5000 may be taken by AirPlay Receiver. If the app won't start, or the page shows "403 Forbidden", run `flask --app wsgi run --port 5001` and open http://127.0.0.1:5001 instead.
+
 ### Demo accounts
 
 All the demo people and cases are invented. Every demo account uses the password **`DemoPass-2026!`**. This password is for trying the app on your own computer only: `seed-demo` refuses to run on a live server.
