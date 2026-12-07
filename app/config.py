@@ -31,11 +31,13 @@ class Config:
 
 
 class DevelopmentConfig(Config):
+    """Settings for trying the app on your own computer."""
     DEBUG = True
     ALLOW_DEMO_DATA = True
 
 
 class TestingConfig(Config):
+    """Settings for the automated tests."""
     TESTING = True
     ALLOW_DEMO_DATA = True
     # new random keys every time the tests run
@@ -49,6 +51,7 @@ class TestingConfig(Config):
 
 
 class ProductionConfig(Config):
+    """Settings for the live server."""
     DEBUG = False
     # only send the session cookie over HTTPS
     SESSION_COOKIE_SECURE = True

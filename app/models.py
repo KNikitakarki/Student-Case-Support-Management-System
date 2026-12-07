@@ -60,6 +60,7 @@ class Case(db.Model):
         self.description = encrypt(text)
 
     def get_description(self):
+        # decrypt the description to show it on a page
         return decrypt(self.description)
 
 
@@ -78,6 +79,7 @@ class Message(db.Model):
         self.text = encrypt(text)
 
     def get_text(self):
+        # decrypt the message to show it on a page
         return decrypt(self.text)
 
 
@@ -96,6 +98,7 @@ class StaffNote(db.Model):
         self.text = encrypt(text)
 
     def get_text(self):
+        # decrypt the note to show it on a page
         return decrypt(self.text)
 
 

@@ -27,6 +27,7 @@ def dashboard():
 @student.route("/new", methods=["GET", "POST"])
 @role_required("student")
 def new_case():
+    # send a new request; the text is encrypted and the action is logged
     form = CaseForm()
     if form.validate_on_submit():
         case = Case(student_id=current_user.id, category=form.category.data,

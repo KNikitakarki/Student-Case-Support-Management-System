@@ -98,5 +98,6 @@ ERROR_MESSAGES = {
 
 
 def show_error(error):
+    # show our own error page with a plain message, never the technical details
     code = getattr(error, "code", 500)
     return render_template("errors/error.html", code=code, message=ERROR_MESSAGES[code]), code

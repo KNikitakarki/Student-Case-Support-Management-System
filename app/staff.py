@@ -64,6 +64,7 @@ def get_open_case(case_id):
 
 
 def back_to(case):
+    # go back to the case page after a change
     return redirect(url_for("staff.view_case", case_id=case.id))
 
 
@@ -100,6 +101,7 @@ def change_status(case_id):
 @staff.route("/cases/<int:case_id>/message", methods=["POST"])
 @role_required("staff")
 def send_message(case_id):
+    # send a message to the student; it is encrypted and logged
     case = get_open_case(case_id)
     form = MessageForm()
     if form.validate_on_submit():
@@ -117,6 +119,7 @@ def send_message(case_id):
 @staff.route("/cases/<int:case_id>/note", methods=["POST"])
 @role_required("staff")
 def add_note(case_id):
+    # add a private note that students never see; it is encrypted and logged
     case = get_open_case(case_id)
     form = NoteForm()
     if form.validate_on_submit():

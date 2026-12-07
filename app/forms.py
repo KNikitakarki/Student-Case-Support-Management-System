@@ -7,6 +7,7 @@ from app.security import MIN_PASSWORD_LENGTH
 
 
 class LoginForm(FlaskForm):
+    """Email and password on the login page."""
     email = EmailField("Email", validators=[DataRequired(), Email(), Length(max=120)])
     password = PasswordField("Password", validators=[DataRequired(), Length(max=200)])
 
@@ -20,6 +21,7 @@ class CaseForm(FlaskForm):
 
 
 class MessageForm(FlaskForm):
+    """A message on a case, from the student or from staff."""
     text = TextAreaField("Your message", validators=[DataRequired(), Length(max=2000)])
 
 
@@ -30,6 +32,7 @@ class StatusForm(FlaskForm):
 
 
 class NoteForm(FlaskForm):
+    """A private staff note on a case."""
     note = TextAreaField("New staff note", validators=[DataRequired(), Length(max=2000)])
 
 
@@ -45,6 +48,7 @@ class UserForm(FlaskForm):
 
 
 class RoleForm(FlaskForm):
+    """Lets an admin change a user's role."""
     role = SelectField("Role", choices=ROLES)
 
 
