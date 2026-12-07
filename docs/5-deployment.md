@@ -4,7 +4,7 @@ This guide explains how to run the app safely: first on your own computer, then 
 
 ## 5.1 On your own computer
 
-Follow **Run it on your computer** in the [README](../README.md). It uses the development settings: debug mode is on, cookies work without HTTPS, and `flask seed-demo` adds the invented demo data. Never use these settings on a real server.
+Follow **Run it on your computer** in the [README](../README.md). It uses the development settings: cookies work without HTTPS, and `flask seed-demo` adds the invented demo data. Never use these settings on a real server.
 
 ## 5.2 The settings file (`.env`)
 
