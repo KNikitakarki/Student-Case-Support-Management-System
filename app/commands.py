@@ -88,6 +88,7 @@ def register_commands(app):
 
 
 def add_user(name, email, role, student_number=None, course=None):
+    # one demo account; every demo account gets the same demo password
     user = User(full_name=name, email=email, role=role, student_number=student_number,
                 course=course, password_hash=hash_password(DEMO_PASSWORD))
     db.session.add(user)
@@ -95,6 +96,7 @@ def add_user(name, email, role, student_number=None, course=None):
 
 
 def add_case(student, category, status, text, staff=None, priority="Normal"):
+    # one demo request, with its text encrypted
     case = Case(student_id=student.id, category=category, status=status, priority=priority,
                 assigned_staff_id=staff.id if staff else None)
     case.set_description(text)
@@ -103,12 +105,14 @@ def add_case(student, category, status, text, staff=None, priority="Normal"):
 
 
 def add_message(case, author, text):
+    # one demo message on a case, encrypted
     message = Message(author_id=author.id)
     message.set_text(text)
     case.messages.append(message)
 
 
 def add_note(case, author, text):
+    # one demo staff note on a case, encrypted
     note = StaffNote(author_id=author.id)
     note.set_text(text)
     case.staff_notes.append(note)

@@ -61,6 +61,7 @@ def new_user():
 
 
 def get_user_or_404(user_id):
+    # find a user by number, or show "not found"
     user = db.session.get(User, user_id)
     if user is None:
         abort(404)
@@ -108,6 +109,7 @@ def change_role(user_id):
 
 
 def active_staff():
+    # staff who can be given cases, sorted by name
     return User.query.filter_by(role="staff", is_active=True).order_by(User.full_name).all()
 
 

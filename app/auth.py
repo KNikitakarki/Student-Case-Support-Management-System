@@ -63,6 +63,7 @@ def record_failed_login(user):
 @auth.route("/logout", methods=["POST"])
 @login_required
 def logout():
+    # record the logout, end the session, then go back to the login page
     log_action("logout", user_id=current_user.id)
     logout_user()
     flash("You have logged out.")
